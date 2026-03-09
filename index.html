@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Present Education</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,600;0,700;1,300;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    :root{
+      --black:#0F0F0F;--white:#FFFFFF;--off:#F8F7F4;--light:#F2F0EC;
+      --border:#E4E1DA;--text:#1A1A1A;--muted:#7A7670;
+      --accent:#2563EB;--green:#16A34A;--yellow:#F59E0B;--purple:#7C3AED;
+    }
+    body{font-family:'DM Sans',sans-serif;background:var(--white);color:var(--text);min-height:100vh;}
+
+    /* ── PAGES ── */
+    .page{display:none;min-height:100vh;flex-direction:column;}
+    .page.active{display:flex;animation:fadeIn .2s ease;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .tab-panel{display:none;}
+    .tab-panel.active{display:block;}
+
+    /* ── SHARED ── */
+    .logo-mark{width:28px;height:28px;border-radius:50%;background:var(--black);display:inline-block;flex-shrink:0;}
+    .logo-text{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:600;color:var(--text);letter-spacing:-.02em;}
+    .logo-wrap{display:flex;align-items:center;gap:.5rem;}
+
+    input[type=text],input[type=email],input[type=password],input[type=tel]{
+      width:100%;border:1.5px solid var(--border);border-radius:10px;padding:.7rem .9rem;
+      font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--text);background:var(--white);
+      outline:none;transition:border-color .2s,box-shadow .2s;
+    }
+    input::placeholder{color:#B0ADA6;}
+    input:focus{border-color:var(--black);box-shadow:0 0 0 3px rgba(15,15,15,.08);}
+
+    .btn-black{width:100%;padding:.85rem;background:var(--black);color:var(--white);border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;transition:background .2s,transform .1s;}
+    .btn-black:hover{background:#333;}
+    .btn-black:active{transform:scale(.99);}
+    .form-label{font-size:.82rem;font-weight:600;letter-spacing:.01em;color:var(--text);display:block;margin-bottom:.4rem;}
+    .field-group{display:flex;flex-direction:column;gap:.4rem;}
+    .chip-group{display:flex;flex-wrap:wrap;gap:.5rem;}
+    .chip{padding:.4rem .9rem;border-radius:50px;border:1.5px solid var(--border);font-size:.8rem;font-weight:500;cursor:pointer;background:var(--white);color:var(--text);transition:all .15s;user-select:none;}
+    .chip.selected,.chip:hover{background:var(--black);color:var(--white);border-color:var(--black);}
+    .link-purple{color:var(--purple);cursor:pointer;font-size:.875rem;}
+    .link-purple:hover{text-decoration:underline;}
+    .link-blue{color:var(--accent);cursor:pointer;font-size:.875rem;}
+    .link-blue:hover{text-decoration:underline;}
+    .divider{display:flex;align-items:center;gap:1rem;color:var(--muted);font-size:.875rem;font-weight:500;}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+    .stars{color:var(--yellow);letter-spacing:1px;}
+
+    /* ── LANDING ── */
+    .landing-nav{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 4vw;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);z-index:50;}
+    .landing-nav-links{display:flex;align-items:center;gap:2rem;list-style:none;}
+    .landing-nav-links a{text-decoration:none;color:var(--muted);font-size:.875rem;font-weight:500;transition:color .2s;cursor:pointer;}
+    .landing-nav-links a:hover{color:var(--text);}
+    .nav-login-btn{padding:.5rem 1.25rem;border-radius:8px;border:1.5px solid var(--border);background:var(--white);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.875rem;font-weight:600;cursor:pointer;transition:all .2s;}
+    .nav-login-btn:hover{background:var(--black);color:var(--white);border-color:var(--black);}
+    .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
+    .hamburger span{width:22px;height:2px;background:var(--text);border-radius:2px;display:block;}
+    .hero{display:grid;grid-template-columns:1fr 1fr;gap:3rem;padding:5rem 6vw 4rem;align-items:center;}
+    .hero h1{font-family:'Fraunces',serif;font-size:clamp(2.8rem,5vw,4.5rem);line-height:1.08;letter-spacing:-.03em;margin-bottom:1rem;font-weight:700;}
+    .hero-sub{font-size:1rem;color:var(--muted);line-height:1.65;margin-bottom:1.5rem;font-weight:300;}
+    .search-bar{display:flex;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:1.25rem;background:var(--white);box-shadow:0 2px 8px rgba(0,0,0,.04);}
+    .search-bar input{border:none;border-radius:0;flex:1;padding:.75rem 1rem;font-size:.9rem;box-shadow:none!important;}
+    .hero-btn-row{display:flex;gap:.75rem;margin-bottom:1.25rem;}
+    .btn-learn{padding:.7rem 1.5rem;border-radius:8px;border:1.5px solid var(--black);background:var(--white);font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;}
+    .btn-learn:hover{background:var(--light);}
+    .btn-start{padding:.7rem 1.5rem;border-radius:8px;border:none;background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:background .2s;}
+    .btn-start:hover{background:#333;}
+    .hero-tags{display:flex;gap:.6rem;}
+    .hero-tag{padding:.35rem .85rem;border-radius:50px;border:1.5px solid var(--border);font-size:.8rem;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s;}
+    .hero-tag:hover{border-color:var(--black);color:var(--text);}
+    .hero-img{background:var(--light);border-radius:16px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:var(--muted);border:1px solid var(--border);}
+    .testi-section{padding:4rem 6vw;background:var(--off);}
+    .testi-section h2{font-family:'Fraunces',serif;font-size:2rem;font-weight:600;letter-spacing:-.02em;margin-bottom:.4rem;}
+    .testi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.25rem;margin-top:1.5rem;}
+    .testi-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.25rem;transition:box-shadow .2s,transform .2s;}
+    .testi-card:hover{box-shadow:0 8px 24px rgba(0,0,0,.07);transform:translateY(-2px);}
+    .testi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;}
+    .testi-author{display:flex;align-items:center;gap:.6rem;}
+    .testi-av{width:30px;height:30px;border-radius:50%;background:var(--light);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--muted);}
+    .testi-name{font-size:.85rem;font-weight:600;}
+    .testi-quote{font-size:.875rem;color:var(--muted);line-height:1.55;font-weight:300;}
+    .site-footer{padding:1.5rem 6vw;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;background:var(--white);}
+    .footer-copy{font-size:.8rem;color:var(--muted);}
+    .footer-links{display:flex;gap:1.5rem;}
+    .footer-links a{font-size:.8rem;color:var(--muted);text-decoration:none;transition:color .2s;}
+    .footer-links a:hover{color:var(--text);}
+
+    /* ── AUTH ── */
+    .auth-page{background:var(--off);}
+    .auth-nav{padding:1rem 2rem;display:flex;align-items:center;border-bottom:1px solid var(--border);background:var(--white);}
+    .auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:2rem;}
+    .auth-card{max-width:480px;width:90%;background:var(--white);border-radius:20px;border:1px solid var(--border);padding:2.5rem;box-shadow:0 4px 24px rgba(0,0,0,.06);}
+    .auth-card.tall{max-height:88vh;overflow-y:auto;}
+    .auth-card.tall::-webkit-scrollbar{width:4px;}
+    .auth-card.tall::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+    .auth-card h2{font-family:'Fraunces',serif;font-size:1.6rem;font-weight:600;letter-spacing:-.02em;margin-bottom:.35rem;text-align:center;}
+    .auth-sub{text-align:center;font-size:.85rem;color:var(--muted);margin-bottom:1.75rem;}
+    .auth-fields{display:flex;flex-direction:column;gap:1rem;margin-bottom:1.25rem;}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+    .forgot-row{display:flex;align-items:center;justify-content:space-between;}
+    .forgot-cb{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--muted);}
+    .auth-foot{text-align:center;font-size:.82rem;color:var(--muted);margin-top:1.25rem;}
+    .back-btn{display:inline-flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:600;color:var(--text);cursor:pointer;border:none;background:none;padding:0;font-family:'DM Sans',sans-serif;transition:opacity .2s;}
+    .back-btn:hover{opacity:.6;}
+    .btn-google{width:100%;padding:.85rem;background:var(--white);color:var(--text);border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.6rem;}
+    .btn-google:hover{border-color:var(--black);background:var(--light);}
+    .gdot{width:14px;height:14px;border-radius:50%;background:var(--green);display:inline-block;flex-shrink:0;}
+    .role-cards{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+    .role-card{border:2px solid var(--border);border-radius:14px;padding:1.5rem 1rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--white);}
+    .role-card:hover{border-color:var(--black);background:var(--light);}
+    .role-card.selected{border-color:var(--black);background:var(--black);color:var(--white);}
+    .role-icon{font-size:2rem;margin-bottom:.6rem;display:block;}
+    .role-label{font-weight:600;font-size:.9rem;}
+    .role-go{width:100%;padding:.85rem;background:var(--black);color:var(--white);border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;opacity:.35;pointer-events:none;transition:all .2s;}
+    .role-go.ready{opacity:1;pointer-events:all;}
+    .role-go.ready:hover{background:#333;}
+
+    /* ── DASHBOARD ── */
+    .dash-nav{display:flex;align-items:center;justify-content:space-between;padding:.9rem 3vw;border-bottom:1px solid var(--border);background:var(--white);position:sticky;top:0;z-index:40;}
+    .dash-nav-links{display:flex;gap:0;list-style:none;}
+    .dash-nav-links li a{font-size:.875rem;font-weight:500;color:var(--muted);text-decoration:none;cursor:pointer;transition:all .2s;padding:.5rem 1rem;border-radius:8px;display:block;}
+    .dash-nav-links li a:hover{color:var(--text);background:var(--light);}
+    .dash-nav-links li a.active{color:var(--text);background:var(--light);font-weight:600;}
+    .dash-nav-right{display:flex;align-items:center;gap:1rem;}
+    .search-sm{padding:.45rem .8rem;border:1.5px solid var(--border);border-radius:8px;font-size:.82rem;font-family:'DM Sans',sans-serif;outline:none;width:160px;color:var(--text);transition:border-color .2s;}
+    .search-sm:focus{border-color:var(--black);}
+    .logout-btn{padding:.5rem 1.1rem;background:var(--black);color:var(--white);border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;transition:background .2s;}
+    .logout-btn:hover{background:#444;}
+    .dash-body{flex:1;padding:2.5rem 4vw;background:var(--off);}
+    .dash-welcome{display:flex;align-items:center;gap:.85rem;margin-bottom:2rem;}
+    .dash-av{width:46px;height:46px;border-radius:50%;background:var(--black);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;flex-shrink:0;}
+    .dash-wname{font-size:1.05rem;font-weight:600;}
+    .dash-wsub{font-size:.8rem;color:var(--muted);margin-top:1px;}
+    .sec-title{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:600;letter-spacing:-.02em;margin-bottom:.3rem;}
+    .sec-desc{font-size:.85rem;color:var(--muted);margin-bottom:1.25rem;font-weight:300;}
+
+    /* ── CLASS CARDS ── */
+    .classes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;}
+    .class-card{background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:box-shadow .2s,transform .2s;}
+    .class-card:hover{box-shadow:0 8px 20px rgba(0,0,0,.08);transform:translateY(-2px);}
+    .cc-img{background:var(--light);height:110px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;border-bottom:1px solid var(--border);position:relative;}
+    .view-btn{position:absolute;top:.5rem;left:.5rem;background:rgba(255,255,255,.92);border:1px solid var(--border);border-radius:6px;padding:.25rem .6rem;font-size:.7rem;font-weight:600;cursor:pointer;color:var(--text);}
+    .cc-body{padding:.85rem;}
+    .cc-name{font-size:.875rem;font-weight:600;margin-bottom:.2rem;line-height:1.3;}
+    .cc-teacher{font-size:.78rem;color:var(--muted);font-weight:500;}
+    .cc-meta{font-size:.75rem;color:var(--muted);margin-bottom:.2rem;}
+    .cc-code{font-size:.78rem;color:var(--accent);margin-top:.3rem;font-weight:600;letter-spacing:.03em;}
+
+    /* ── EMPTY STATE ── */
+    .empty-state{text-align:center;padding:3.5rem 1rem;color:var(--muted);}
+    .empty-state .ei{font-size:2.5rem;margin-bottom:.75rem;}
+    .empty-state p{font-size:.9rem;line-height:1.6;}
+
+    /* ── JOIN BOX ── */
+    .join-box{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-top:1.5rem;}
+    .join-box h3{font-weight:700;font-size:1rem;margin-bottom:.3rem;}
+    .join-box p{font-size:.82rem;color:var(--muted);margin-bottom:1rem;}
+    .join-row{display:flex;gap:.75rem;align-items:center;}
+    .join-row input{flex:1;}
+    .btn-cancel{padding:.65rem 1.1rem;border-radius:8px;border:1.5px solid var(--border);background:var(--white);font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s;}
+    .btn-cancel:hover{background:var(--light);}
+    .btn-join{padding:.65rem 1.1rem;border-radius:8px;border:none;background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s;}
+    .btn-join:hover{background:#333;}
+
+    /* ── TEACHER PANEL ── */
+    .t-panel{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:2rem;display:flex;align-items:flex-start;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;}
+    .hint-box{background:var(--off);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;max-width:280px;}
+    .hint-box .ht{font-weight:600;color:var(--text);margin-bottom:.3rem;font-size:.85rem;}
+    .hint-box p{font-size:.82rem;color:var(--muted);line-height:1.5;}
+    .btn-create{display:inline-flex;align-items:center;gap:.4rem;background:var(--black);color:var(--white);border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.875rem;font-weight:600;padding:.65rem 1.25rem;cursor:pointer;transition:background .2s;margin-top:1rem;}
+    .btn-create:hover{background:#333;}
+    .create-form{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.75rem;margin-top:2rem;}
+    .create-form h3{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:600;letter-spacing:-.02em;margin-bottom:1.25rem;}
+    .form-row{display:flex;gap:.75rem;margin-top:1.25rem;justify-content:flex-end;}
+
+    /* ── PROFILE ── */
+    .profile-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:2rem;max-width:560px;}
+    .profile-av-big{width:80px;height:80px;border-radius:50%;background:var(--black);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;margin-bottom:1.25rem;}
+    .profile-name{font-family:'Fraunces',serif;font-size:1.6rem;font-weight:600;letter-spacing:-.02em;margin-bottom:.25rem;}
+    .profile-role{font-size:.85rem;color:var(--muted);margin-bottom:1.5rem;}
+    .profile-row{display:flex;gap:.75rem;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--border);font-size:.875rem;}
+    .profile-row:last-child{border-bottom:none;}
+    .profile-label{font-weight:600;min-width:130px;color:var(--muted);}
+    .profile-val{color:var(--text);}
+
+    /* ── STUDENTS TABLE ── */
+    .students-table{width:100%;border-collapse:collapse;background:var(--white);border-radius:14px;overflow:hidden;border:1px solid var(--border);}
+    .students-table th{text-align:left;padding:.85rem 1rem;font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);background:var(--off);}
+    .students-table td{padding:.85rem 1rem;font-size:.875rem;border-bottom:1px solid var(--border);}
+    .students-table tr:last-child td{border-bottom:none;}
+    .students-table tr:hover td{background:var(--off);}
+    .badge{display:inline-block;padding:.2rem .6rem;border-radius:50px;font-size:.72rem;font-weight:600;}
+    .badge-green{background:rgba(22,163,74,.1);color:var(--green);}
+
+    /* ── SETTINGS ── */
+    .settings-sec{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1.25rem;}
+    .settings-sec h3{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:600;letter-spacing:-.02em;margin-bottom:1.25rem;}
+    .settings-row{display:flex;align-items:center;justify-content:space-between;padding:.75rem 0;border-bottom:1px solid var(--border);}
+    .settings-row:last-child{border-bottom:none;}
+    .settings-row-label{font-size:.875rem;font-weight:500;}
+    .settings-row-desc{font-size:.78rem;color:var(--muted);margin-top:2px;}
+    .toggle{width:42px;height:24px;border-radius:50px;background:var(--border);cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;}
+    .toggle.on{background:var(--black);}
+    .toggle::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:var(--white);top:3px;left:3px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+    .toggle.on::after{left:21px;}
+    .btn-danger{padding:.65rem 1.25rem;background:rgba(220,38,38,.08);color:#dc2626;border:1.5px solid rgba(220,38,38,.2);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;}
+    .btn-danger:hover{background:rgba(220,38,38,.15);}
+
+    /* ── TOAST ── */
+    .toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;background:var(--black);color:var(--white);padding:.8rem 1.25rem;border-radius:10px;font-size:.875rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(100px);opacity:0;transition:transform .3s,opacity .3s;pointer-events:none;}
+    .toast.show{transform:translateY(0);opacity:1;}
+
+    /* ── MOBILE MENU ── */
+    .mobile-menu{position:fixed;inset:0;z-index:200;background:var(--white);display:none;flex-direction:column;padding:1.5rem 2rem;}
+    .mobile-menu.open{display:flex;}
+    .mobile-menu-links{display:flex;flex-direction:column;gap:2rem;margin-top:3rem;}
+    .mobile-menu-links a{font-family:'Fraunces',serif;font-size:2rem;font-weight:600;color:var(--text);text-decoration:none;letter-spacing:-.02em;cursor:pointer;}
+    .mobile-close{align-self:flex-end;background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--text);}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:768px){
+      .hero{grid-template-columns:1fr;padding:2.5rem 5vw;}
+      .hero-img{display:none;}
+      .landing-nav-links{display:none;}
+      .hamburger{display:flex;}
+      .two-col{grid-template-columns:1fr;}
+      .auth-card{padding:2rem 1.5rem;}
+      .dash-nav-links li a{padding:.4rem .65rem;font-size:.8rem;}
+      .search-sm{display:none;}
+      .classes-grid{grid-template-columns:1fr 1fr;}
+      .join-row{flex-wrap:wrap;}
+    }
+    @media(max-width:480px){
+      .classes-grid{grid-template-columns:1fr;}
+      .role-cards{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ PAGE 1: LANDING ═══ -->
+<div class="page active" id="page-home">
+  <nav class="landing-nav">
+    <div class="logo-wrap"><span class="logo-mark"></span><span class="logo-text">Present Education</span></div>
+    <ul class="landing-nav-links">
+      <li><a onclick="window.scrollTo({top:0,behavior:'smooth'})">Home</a></li>
+      <li><a onclick="document.querySelector('.testi-section').scrollIntoView({behavior:'smooth'})">Curriculum</a></li>
+      <li><a onclick="document.querySelector('.testi-section').scrollIntoView({behavior:'smooth'})">Workshops</a></li>
+      <li><a onclick="goTo('page-login')">Login</a></li>
+    </ul>
+    <div style="display:flex;align-items:center;gap:.75rem">
+      <button class="nav-login-btn" onclick="goTo('page-login')">Login</button>
+      <div class="hamburger" onclick="openMenu()"><span></span><span></span><span></span></div>
+    </div>
+  </nav>
+  <section class="hero">
+    <div>
+      <h1>Welcome to Our Service</h1>
+      <p class="hero-sub">Providing you with the best educational resources.</p>
+      <div class="search-bar"><input type="text" placeholder="Search for educational materials…"/></div>
+      <div class="hero-btn-row">
+        <button class="btn-learn" onclick="goTo('page-login')">Learn More</button>
+        <button class="btn-start" onclick="goTo('page-login')">Get Started</button>
+      </div>
+      <div class="hero-tags">
+        <span class="hero-tag">Features</span>
+        <span class="hero-tag">Pricing</span>
+        <span class="hero-tag" onclick="document.querySelector('.testi-section').scrollIntoView({behavior:'smooth'})">Testimonials</span>
+      </div>
+    </div>
+    <div class="hero-img"><div style="text-align:center"><div style="font-size:3.5rem;margin-bottom:.5rem">🎓</div><span>Education Platform</span></div></div>
+  </section>
+  <section class="testi-section">
+    <h2>What Our Customers Say</h2>
+    <p style="color:var(--muted);font-size:.9rem;font-weight:300">Real feedback from our valued clients.</p>
+    <div class="testi-grid">
+      <div class="testi-card"><div class="testi-top"><div class="testi-author"><div class="testi-av">A</div><span class="testi-name">Alice</span></div><div class="stars">★★★★★</div></div><p class="testi-quote">Amazing quality and support! The curriculum resources have transformed how I teach every single day.</p></div>
+      <div class="testi-card"><div class="testi-top"><div class="testi-author"><div class="testi-av" style="background:#EFF6FF;color:#2563EB">B</div><span class="testi-name">Bob</span></div><div class="stars">★★★★★</div></div><p class="testi-quote">Fast delivery, highly recommend! My students are more engaged than ever with these materials.</p></div>
+      <div class="testi-card"><div class="testi-top"><div class="testi-author"><div class="testi-av" style="background:#F0FDF4;color:#16A34A">C</div><span class="testi-name">Carol</span></div><div class="stars">★★★★★</div></div><p class="testi-quote">Setting up classes takes minutes and students join with a simple code. Game changer!</p></div>
+    </div>
+  </section>
+  <footer class="site-footer">
+    <span class="footer-copy">© 2026 Present Education. All rights reserved.</span>
+    <div class="footer-links"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Contact Us</a></div>
+  </footer>
+</div>
+
+<!-- ═══ PAGE 2: LOGIN SELECTOR ═══ -->
+<div class="page auth-page" id="page-login">
+  <nav class="auth-nav"><div class="logo-wrap"><span class="logo-mark"></span><span class="logo-text">Present Education</span></div></nav>
+  <div class="auth-wrap">
+    <div class="auth-card" style="max-width:420px">
+      <h2>Welcome back</h2>
+      <p class="auth-sub">Select how you want to log in</p>
+      <div class="role-cards">
+        <div class="role-card" id="role-student" onclick="selectRole('student')"><span class="role-icon">🎒</span><div class="role-label">Student</div></div>
+        <div class="role-card" id="role-teacher" onclick="selectRole('teacher')"><span class="role-icon">📚</span><div class="role-label">Teacher</div></div>
+      </div>
+      <button class="role-go" id="role-go-btn" onclick="goToRoleLogin()">Continue</button>
+      <p class="auth-foot"><span class="link-blue" onclick="goTo('page-home')" style="cursor:pointer">← Back to home</span></p>
+    </div>
+  </div>
+  <footer class="site-footer"><span class="footer-copy">© 2026 Present Education. All rights reserved.</span><div class="footer-links"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a></div></footer>
+</div>
+
+<!-- ═══ PAGE 3: STUDENT LOGIN ═══ -->
+<div class="page auth-page" id="page-student-login">
+  <nav class="auth-nav"><div class="logo-wrap"><span class="logo-mark"></span><span class="logo-text">Present Education</span></div></nav>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div style="margin-bottom:1.25rem"><button class="back-btn" onclick="goTo('page-login')">← Back</button></div>
+      <h2>Log in to your student account</h2>
+      <p class="auth-sub"><span class="link-purple" onclick="goTo('page-teacher-login')">Not a student? Click here</span></p>
+      <div class="auth-fields">
+        <div class="two-col">
+          <div class="field-group"><label class="form-label">First Name</label><input type="text" id="s-first" placeholder="Enter First Name"/></div>
+          <div class="field-group"><label class="form-label">Last Name</label><input type="text" id="s-last" placeholder="Enter Last Name"/></div>
+        </div>
+        <div class="field-group"><label class="form-label">Student Access Code</label><input type="text" id="s-code" placeholder="Enter Access Code"/></div>
+      </div>
+      <button class="btn-black" onclick="studentLogin()" style="margin-bottom:1.25rem">Log in as student</button>
+      <div style="margin:1.25rem 0"><div class="divider">or connect using</div></div>
+      <button class="btn-google" onclick="studentLogin()"><span class="gdot"></span> Google</button>
+      <p class="auth-foot" style="margin-top:1.5rem">© 2026 Present Education. All rights reserved.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 4: TEACHER LOGIN ═══ -->
+<div class="page auth-page" id="page-teacher-login">
+  <nav class="auth-nav"><div class="logo-wrap"><span class="logo-mark"></span><span class="logo-text">Present Education</span></div></nav>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div style="margin-bottom:1.25rem"><button class="back-btn" onclick="goTo('page-login')">← Back</button></div>
+      <h2>Log in to your teacher account</h2>
+      <p class="auth-sub"><span class="link-purple" onclick="goTo('page-student-login')">Not a teacher? Click here.</span></p>
+      <div class="auth-fields">
+        <div class="field-group"><label class="form-label">Email Address</label><input type="email" id="t-email" placeholder="Enter your email"/></div>
+        <div class="field-group"><label class="form-label">Password</label><input type="password" id="t-pass" placeholder="Enter your password"/></div>
+        <div class="forgot-row">
+          <label class="forgot-cb"><input type="checkbox" style="width:auto"/> Save password</label>
+          <span class="link-blue">Forgot password?</span>
+        </div>
+      </div>
+      <button class="btn-black" onclick="teacherLogin()" style="margin-bottom:.75rem">Log in as teacher</button>
+      <div style="margin:1.25rem 0"><div class="divider">or connect using</div></div>
+      <button class="btn-google" onclick="teacherLogin()"><span class="gdot"></span> Google</button>
+      <p class="auth-foot">Don't have an account? <span class="link-blue" onclick="goTo('page-teacher-signup')">Sign Up</span></p>
+      <p class="auth-foot">© 2026 Present Education. All rights reserved.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 5: TEACHER SIGN UP ═══ -->
+<div class="page auth-page" id="page-teacher-signup">
+  <nav class="auth-nav"><div class="logo-wrap"><span class="logo-mark"></span><span class="logo-text">Present Education</span></div></nav>
+  <div class="auth-wrap">
+    <div class="auth-card tall">
+      <div style="margin-bottom:1.25rem"><button class="back-btn" onclick="goTo('page-teacher-login')">← Back</button></div>
+      <h2 style="text-align:left;font-size:1.4rem">Create your teacher account</h2>
+      <div style="height:1.25rem"></div>
+      <div class="auth-fields">
+        <div class="two-col">
+          <div class="field-group"><label class="form-label">First Name</label><input type="text" id="signup-first" placeholder="Enter your first name"/></div>
+          <div class="field-group"><label class="form-label">Last Name</label><input type="text" id="signup-last" placeholder="Enter your last name"/></div>
+        </div>
+        <div class="field-group"><label class="form-label">Email Address</label><input type="email" id="signup-email" placeholder="Enter your email"/></div>
+        <div class="field-group"><label class="form-label">Phone Number</label><input type="tel" placeholder="Enter your phone number"/></div>
+        <div class="field-group">
+          <label class="form-label">Country</label>
+          <div class="chip-group"><span class="chip" onclick="toggleChip(this)">United States</span><span class="chip" onclick="toggleChip(this)">Canada</span><span class="chip" onclick="toggleChip(this)">United Kingdom</span><span class="chip" onclick="toggleChip(this)">Other</span></div>
+        </div>
+        <div class="field-group"><label class="form-label">ZIP Code</label><input type="text" placeholder="Enter your ZIP code"/></div>
+        <div class="field-group">
+          <label class="form-label">Job Title</label>
+          <div class="chip-group" id="job-chips"><span class="chip" onclick="toggleChip(this)">Teacher</span><span class="chip" onclick="toggleChip(this)">Principal</span><span class="chip" onclick="toggleChip(this)">Vice Principal</span></div>
+        </div>
+        <div class="field-group">
+          <label class="form-label">Grade You Teach</label>
+          <div class="chip-group"><span class="chip" onclick="toggleChip(this)">K–5</span><span class="chip" onclick="toggleChip(this)">6–8</span><span class="chip" onclick="toggleChip(this)">9–10</span><span class="chip" onclick="toggleChip(this)">11–12</span><span class="chip" onclick="toggleChip(this)">Other</span></div>
+        </div>
+        <div class="field-group">
+          <label class="form-label">Subject(s) You Teach</label>
+          <div class="chip-group"><span class="chip" onclick="toggleChipMulti(this)">Math</span><span class="chip" onclick="toggleChipMulti(this)">Science</span><span class="chip" onclick="toggleChipMulti(this)">English</span><span class="chip" onclick="toggleChipMulti(this)">History</span><span class="chip" onclick="toggleChipMulti(this)">CS</span><span class="chip" onclick="toggleChipMulti(this)">Other</span></div>
+        </div>
+        <div class="field-group"><label class="form-label">New Password</label><input type="password" placeholder="Create a new password"/></div>
+        <div class="field-group"><label class="form-label">Confirm Password</label><input type="password" placeholder="Re-enter your password"/></div>
+      </div>
+      <button class="btn-google" style="margin-bottom:.75rem" onclick="teacherSignup()">or continue with Google</button>
+      <button class="btn-black" onclick="teacherSignup()">Create account</button>
+      <p class="auth-foot" style="margin-top:1.5rem">© 2026 Present Education. All rights reserved.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 6: STUDENT DASHBOARD ═══ -->
+<div class="page" id="page-student-dash">
+  <nav class="dash-nav">
+    <div class="logo-wrap"><span class="logo-mark"></span><span class="logo-text" style="font-size:.95rem">Student Dashboard</span></div>
+    <ul class="dash-nav-links">
+      <li><a id="s-tab-home"    class="active" onclick="switchStudentTab('home')">Home</a></li>
+      <li><a id="s-tab-classes"              onclick="switchStudentTab('classes')">My Classes</a></li>
+      <li><a id="s-tab-profile"              onclick="switchStudentTab('profile')">Profile</a></li>
+    </ul>
+    <div class="dash-nav-right"><button class="logout-btn" onclick="studentLogout()">Log out</button></div>
+  </nav>
+  <div class="dash-body">
+
+    <!-- HOME TAB -->
+    <div class="tab-panel active" id="s-panel-home">
+      <div class="dash-welcome">
+        <div class="dash-av" id="s-avatar">?</div>
+        <div><div class="dash-wname" id="s-greeting">Hi there!</div><div class="dash-wsub" id="s-sub">Present Education</div></div>
+      </div>
+      <div class="sec-title">My Classes</div>
+      <p class="sec-desc">Select a class to continue learning.</p>
+      <div class="classes-grid" id="s-home-grid"></div>
+      <div class="empty-state" id="s-home-empty"><div class="ei">📚</div><p>No classes yet.<br/>Go to <strong>My Classes</strong> and enter your class code.</p></div>
+      <div style="margin-top:1.5rem"><button class="btn-create" onclick="switchStudentTab('classes')">+ Join a Class</button></div>
+    </div>
+
+    <!-- MY CLASSES TAB -->
+    <div class="tab-panel" id="s-panel-classes">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+        <div><div class="sec-title">Your Classes</div><p class="sec-desc" style="margin-bottom:0">All your enrolled classes.</p></div>
+        <button class="btn-create" onclick="showJoinBox()">+ Join another class</button>
+      </div>
+      <div class="classes-grid" id="s-classes-grid"></div>
+      <div class="empty-state" id="s-classes-empty"><div class="ei">🏫</div><p>No classes joined yet.<br/>Enter the code your teacher gave you.</p></div>
+      <div class="join-box" id="join-box" style="display:none">
+        <h3>Join a class</h3>
+        <p>Enter the class code your teacher gave you — it looks like <strong>PEAB-3XK</strong></p>
+        <div class="join-row">
+          <input type="text" id="class-code-input" placeholder="e.g. PEAB-3XK" style="text-transform:uppercase"/>
+          <button class="btn-cancel" onclick="hideJoinBox()">Cancel</button>
+          <button class="btn-join" onclick="joinClass()">Join Class</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div class="tab-panel" id="s-panel-profile">
+      <div class="sec-title" style="margin-bottom:1.5rem">My Profile</div>
+      <div class="profile-card">
+        <div class="profile-av-big" id="s-prof-av">?</div>
+        <div class="profile-name" id="s-prof-name">—</div>
+        <div class="profile-role">Student · Present Education</div>
+        <div class="profile-row"><span class="profile-label">Full Name</span><span class="profile-val" id="s-prof-fullname">—</span></div>
+        <div class="profile-row"><span class="profile-label">Role</span><span class="profile-val">Student</span></div>
+        <div class="profile-row"><span class="profile-label">Classes Joined</span><span class="profile-val" id="s-prof-count">0</span></div>
+        <div class="profile-row"><span class="profile-label">Platform</span><span class="profile-val">Present Education</span></div>
+      </div>
+    </div>
+
+  </div>
+  <footer class="site-footer"><span></span><div class="footer-links"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Help</a></div></footer>
+</div>
+
+<!-- ═══ PAGE 7: TEACHER DASHBOARD ═══ -->
+<div class="page" id="page-teacher-dash">
+  <nav class="dash-nav">
+    <div class="logo-wrap"><span class="logo-mark"></span><span class="logo-text" style="font-size:.95rem">Teacher Dashboard</span></div>
+    <ul class="dash-nav-links">
+      <li><a id="t-tab-classes"  class="active" onclick="switchTeacherTab('classes')">Classes</a></li>
+      <li><a id="t-tab-students"             onclick="switchTeacherTab('students')">Students</a></li>
+      <li><a id="t-tab-settings"             onclick="switchTeacherTab('settings')">Settings</a></li>
+      <li><a id="t-tab-profile"              onclick="switchTeacherTab('profile')">Profile</a></li>
+    </ul>
+    <div class="dash-nav-right">
+      <input class="search-sm" type="text" placeholder="Search Classes…" oninput="searchClasses(this.value)"/>
+      <button class="logout-btn" onclick="teacherLogout()">Log out</button>
+    </div>
+  </nav>
+  <div class="dash-body">
+
+    <!-- CLASSES TAB -->
+    <div class="tab-panel active" id="t-panel-classes">
+      <div class="dash-welcome">
+        <div class="dash-av" id="t-avatar">T</div>
+        <div><div class="dash-wname" id="t-greeting">Welcome!</div><div class="dash-wsub" id="t-sub">Present Education · Teacher</div></div>
+      </div>
+      <div class="t-panel">
+        <div>
+          <div class="sec-title">My Classes</div>
+          <p class="sec-desc" style="margin-bottom:0">Create a class and share the code with your students.</p>
+          <button class="btn-create" onclick="toggleCreateForm()">+ Create New Class</button>
+        </div>
+        <div class="hint-box" id="t-hint"><div class="ht">No classes yet.</div><p>Create a class to generate a code for students to join.</p></div>
+      </div>
+      <div class="sec-title" style="font-size:1.2rem;margin-bottom:.3rem">Your Classes</div>
+      <p class="sec-desc">All your current classes.</p>
+      <div class="classes-grid" id="t-classes-grid"></div>
+      <div class="empty-state" id="t-classes-empty"><div class="ei">🏫</div><p>No classes yet.<br/>Click "+ Create New Class" to get started.</p></div>
+      <div class="create-form" id="create-class-form" style="display:none">
+        <h3>Create a class</h3>
+        <div class="field-group"><label class="form-label">Class Name</label><input type="text" id="new-class-name" placeholder="e.g., 12th Grade English – Period 1"/></div>
+        <div class="field-group" style="margin-top:1rem">
+          <label class="form-label">Grade Level</label>
+          <div class="chip-group" id="grade-level-chips">
+            <span class="chip" onclick="toggleChip(this)">K–5</span>
+            <span class="chip" onclick="toggleChip(this)">6–8</span>
+            <span class="chip" onclick="toggleChip(this)">9–10</span>
+            <span class="chip" onclick="toggleChip(this)">11–12</span>
+            <span class="chip" onclick="toggleChip(this)">Other</span>
+          </div>
+        </div>
+        <div class="field-group" style="margin-top:1rem">
+          <label class="form-label">Subject</label>
+          <div class="chip-group" id="subject-create-chips">
+            <span class="chip" onclick="toggleChipMulti(this)">Math</span>
+            <span class="chip" onclick="toggleChipMulti(this)">Science</span>
+            <span class="chip" onclick="toggleChipMulti(this)">English / Language Arts</span>
+            <span class="chip" onclick="toggleChipMulti(this)">History / Social Studies</span>
+            <span class="chip" onclick="toggleChipMulti(this)">CS</span>
+            <span class="chip" onclick="toggleChipMulti(this)">Other</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <button class="btn-cancel" onclick="toggleCreateForm()">Cancel</button>
+          <button class="btn-join" onclick="createClass()">Create Class</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STUDENTS TAB -->
+    <div class="tab-panel" id="t-panel-students">
+      <div class="sec-title" style="margin-bottom:.3rem">Students</div>
+      <p class="sec-desc">All students enrolled across your classes.</p>
+      <div id="t-students-content"></div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div class="tab-panel" id="t-panel-settings">
+      <div class="sec-title" style="margin-bottom:1.5rem">Settings</div>
+      <div class="settings-sec">
+        <h3>Notifications</h3>
+        <div class="settings-row"><div><div class="settings-row-label">Email notifications</div><div class="settings-row-desc">Receive updates about your classes</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="settings-row"><div><div class="settings-row-label">New student alerts</div><div class="settings-row-desc">Know when a student joins your class</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="settings-row"><div><div class="settings-row-label">Weekly summary</div><div class="settings-row-desc">Weekly digest of class activity</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+      <div class="settings-sec">
+        <h3>Privacy</h3>
+        <div class="settings-row"><div><div class="settings-row-label">Show profile to students</div><div class="settings-row-desc">Students can see your name</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="settings-row"><div><div class="settings-row-label">Share progress reports</div><div class="settings-row-desc">Allow students to view class stats</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+      <div class="settings-sec">
+        <h3>Account</h3>
+        <div class="settings-row"><div><div class="settings-row-label">Change password</div></div><button class="btn-cancel" style="width:auto">Update</button></div>
+        <div class="settings-row"><div><div class="settings-row-label">Delete account</div><div class="settings-row-desc">Permanently remove your account</div></div><button class="btn-danger">Delete</button></div>
+      </div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div class="tab-panel" id="t-panel-profile">
+      <div class="sec-title" style="margin-bottom:1.5rem">My Profile</div>
+      <div class="profile-card">
+        <div class="profile-av-big" id="t-prof-av">T</div>
+        <div class="profile-name" id="t-prof-name">—</div>
+        <div class="profile-role" id="t-prof-role">Teacher · Present Education</div>
+        <div class="profile-row"><span class="profile-label">Full Name</span><span class="profile-val" id="t-prof-fullname">—</span></div>
+        <div class="profile-row"><span class="profile-label">Email</span><span class="profile-val" id="t-prof-email">—</span></div>
+        <div class="profile-row"><span class="profile-label">Role</span><span class="profile-val" id="t-prof-jobtitle">Teacher</span></div>
+        <div class="profile-row"><span class="profile-label">Classes Created</span><span class="profile-val" id="t-prof-count">0</span></div>
+        <div class="profile-row"><span class="profile-label">Platform</span><span class="profile-val">Present Education</span></div>
+      </div>
+    </div>
+
+  </div>
+  <footer class="site-footer"><span></span><div class="footer-links"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Help</a></div></footer>
+</div>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <button class="mobile-close" onclick="closeMenu()">✕</button>
+  <div class="mobile-menu-links">
+    <a onclick="closeMenu()">Home</a>
+    <a onclick="closeMenu()">Curriculum</a>
+    <a onclick="closeMenu()">Workshops</a>
+    <a onclick="closeMenu();goTo('page-login')">Login</a>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════
+//  STORAGE HELPERS — use localStorage so everything
+//  survives page refreshes and tab switches
+// ════════════════════════════════════════════════
+function save(key, val){ try{ localStorage.setItem('pe_'+key, JSON.stringify(val)); }catch(e){} }
+function load(key, def){ try{ const v=localStorage.getItem('pe_'+key); return v!=null?JSON.parse(v):def; }catch(e){ return def; } }
+
+// All state lives in localStorage — JS vars are just the in-memory mirror
+let validClassCodes = load('validClassCodes', {});
+// validClassCodes: { code -> {name,teacher,bg,icon,grade,subject} }
+
+let teacherClasses  = load('teacherClasses', []);
+// teacherClasses: [ {code,name,grade,subject,meta,bg,icon,teacher,students:[{first,last}]} ]
+
+let studentRegistry = load('studentRegistry', {});
+// studentRegistry: { "first last" -> [code, code, ...] }
+
+let currentStudent  = { first:'', last:'' };
+let currentTeacher  = { first:'', last:'', email:'', jobTitle:'' };
+
+// ── NAVIGATION ──
+function goTo(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function openMenu(){ document.getElementById('mobile-menu').classList.add('open'); }
+function closeMenu(){ document.getElementById('mobile-menu').classList.remove('open'); }
+
+// ── TOAST ──
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ── ROLE SELECTOR ──
+let selectedRole=null;
+function selectRole(role){
+  selectedRole=role;
+  document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('role-'+role).classList.add('selected');
+  document.getElementById('role-go-btn').classList.add('ready');
+}
+function goToRoleLogin(){
+  if(!selectedRole) return;
+  goTo(selectedRole==='student'?'page-student-login':'page-teacher-login');
+}
+
+// ── CHIPS ──
+function toggleChip(el){ el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected')); el.classList.add('selected'); }
+function toggleChipMulti(el){ el.classList.toggle('selected'); }
+
+// ════════════════════════════════════════════════
+//  STUDENT LOGIN
+// ════════════════════════════════════════════════
+function studentLogin(){
+  const first = document.getElementById('s-first').value.trim();
+  const last  = document.getElementById('s-last').value.trim();
+  if(!first){ showToast('⚠️ Please enter your first name'); return; }
+
+  currentStudent = {first, last};
+  const key = (first+' '+last).trim().toLowerCase();
+
+  // Make sure this student exists in registry
+  if(!studentRegistry[key]) studentRegistry[key] = [];
+
+  // Refresh validClassCodes from storage in case teacher added classes
+  validClassCodes = load('validClassCodes', {});
+
+  // Build UI
+  const full = first + (last ? ' '+last : '');
+  document.getElementById('s-avatar').textContent       = first[0].toUpperCase();
+  document.getElementById('s-greeting').textContent     = 'Hi, '+first+'!';
+  document.getElementById('s-sub').textContent          = full+' · Present Education';
+  document.getElementById('s-prof-av').textContent      = first[0].toUpperCase();
+  document.getElementById('s-prof-name').textContent    = full;
+  document.getElementById('s-prof-fullname').textContent= full;
+
+  // Clear grids then re-render from registry
+  document.getElementById('s-home-grid').innerHTML    = '';
+  document.getElementById('s-classes-grid').innerHTML = '';
+
+  const joined = studentRegistry[key];
+  joined.forEach(code => {
+    const info = validClassCodes[code];
+    if(info) _renderStudentCard(code, info);
+  });
+
+  const has = joined.length > 0;
+  document.getElementById('s-home-empty').style.display    = has ? 'none' : 'block';
+  document.getElementById('s-classes-empty').style.display = has ? 'none' : 'block';
+  document.getElementById('s-prof-count').textContent      = joined.length;
+
+  switchStudentTab('home');
+  showToast('✅ Logged in as '+first+'!');
+  setTimeout(()=>goTo('page-student-dash'), 800);
+}
+
+function studentLogout(){
+  currentStudent = {first:'', last:''};
+  document.getElementById('s-first').value = '';
+  document.getElementById('s-last').value  = '';
+  document.getElementById('s-code').value  = '';
+  goTo('page-home');
+}
+
+// ════════════════════════════════════════════════
+//  TEACHER LOGIN / SIGNUP
+// ════════════════════════════════════════════════
+function teacherLogin(){
+  const email = document.getElementById('t-email').value.trim();
+  if(!email){ showToast('⚠️ Please enter your email'); return; }
+  const namePart = email.split('@')[0];
+  const display  = namePart[0].toUpperCase() + namePart.slice(1);
+  currentTeacher = {first:display, last:'', email, jobTitle:'Teacher'};
+  // Reload classes from storage (in case they added classes earlier this session)
+  teacherClasses = load('teacherClasses', []);
+  updateTeacherUI();
+  showToast('✅ Logged in as '+display+'!');
+  setTimeout(()=>goTo('page-teacher-dash'), 800);
+}
+
+function teacherSignup(){
+  const first = document.getElementById('signup-first').value.trim();
+  const last  = document.getElementById('signup-last').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  if(!first){ showToast('⚠️ Please enter your first name'); return; }
+  const jobChip = document.querySelector('#job-chips .chip.selected');
+  currentTeacher = {first, last, email, jobTitle: jobChip ? jobChip.textContent : 'Teacher'};
+  // Fresh signup = new class list, but keep validClassCodes global pool intact
+  teacherClasses = [];
+  save('teacherClasses', teacherClasses);
+  resetTeacherUI();
+  updateTeacherUI();
+  showToast('🎉 Welcome, '+first+'! Account created.');
+  setTimeout(()=>goTo('page-teacher-dash'), 1000);
+}
+
+function teacherLogout(){
+  currentTeacher = {first:'', last:'', email:'', jobTitle:''};
+  document.getElementById('t-email').value = '';
+  document.getElementById('t-pass').value  = '';
+  goTo('page-home');
+}
+
+function updateTeacherUI(){
+  const {first, last, email, jobTitle} = currentTeacher;
+  const full = first + (last ? ' '+last : '');
+  document.getElementById('t-avatar').textContent        = first[0].toUpperCase();
+  document.getElementById('t-greeting').textContent      = 'Welcome, '+first+'!';
+  document.getElementById('t-sub').textContent           = full+' · Present Education · Teacher';
+  document.getElementById('t-prof-av').textContent       = first[0].toUpperCase();
+  document.getElementById('t-prof-name').textContent     = full;
+  document.getElementById('t-prof-fullname').textContent = full;
+  document.getElementById('t-prof-email').textContent    = email || '—';
+  document.getElementById('t-prof-jobtitle').textContent = jobTitle || 'Teacher';
+  document.getElementById('t-prof-count').textContent    = teacherClasses.length;
+  renderTeacherClasses();
+  switchTeacherTab('classes');
+}
+
+function resetTeacherUI(){
+  document.getElementById('t-classes-grid').innerHTML = '';
+  document.getElementById('t-classes-empty').style.display = 'block';
+  document.getElementById('t-hint').style.display = 'block';
+  document.getElementById('t-prof-count').textContent = '0';
+}
+
+// ── TAB SWITCHING ──
+function switchStudentTab(tab){
+  ['home','classes','profile'].forEach(t=>{
+    document.getElementById('s-tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('s-panel-'+t).classList.toggle('active', t===tab);
+  });
+}
+function switchTeacherTab(tab){
+  ['classes','students','settings','profile'].forEach(t=>{
+    document.getElementById('t-tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('t-panel-'+t).classList.toggle('active', t===tab);
+  });
+  if(tab==='students') renderStudentsTable();
+}
+
+// ════════════════════════════════════════════════
+//  JOIN CLASS — student
+// ════════════════════════════════════════════════
+function showJoinBox(){
+  document.getElementById('join-box').style.display='block';
+  document.getElementById('join-box').scrollIntoView({behavior:'smooth'});
+}
+function hideJoinBox(){
+  document.getElementById('join-box').style.display='none';
+  document.getElementById('class-code-input').value='';
+}
+
+function joinClass(){
+  const raw  = document.getElementById('class-code-input').value.trim();
+  const code = raw.toUpperCase();
+  if(!code){ showToast('⚠️ Enter a class code'); return; }
+
+  // Always pull fresh from storage — teacher may have added the class
+  // in a different session or even just a moment ago
+  validClassCodes = load('validClassCodes', {});
+  teacherClasses  = load('teacherClasses', []);
+
+  const info = validClassCodes[code];
+  if(!info){
+    showToast('❌ Code "'+code+'" not found. Ask your teacher for the exact code.');
+    return;
+  }
+
+  const key = (currentStudent.first+' '+currentStudent.last).trim().toLowerCase();
+  studentRegistry = load('studentRegistry', {});
+  if(!studentRegistry[key]) studentRegistry[key] = [];
+
+  if(studentRegistry[key].includes(code)){
+    showToast('⚠️ You already joined this class!');
+    return;
+  }
+
+  // 1. Save student → class mapping
+  studentRegistry[key].push(code);
+  save('studentRegistry', studentRegistry);
+
+  // 2. Add student into teacher's class.students array and save
+  const tc = teacherClasses.find(c => c.code === code);
+  if(tc){
+    // Prevent duplicates in teacher list too
+    const alreadyIn = tc.students.some(s =>
+      s.first.toLowerCase()===currentStudent.first.toLowerCase() &&
+      s.last.toLowerCase()===(currentStudent.last||'').toLowerCase()
+    );
+    if(!alreadyIn){
+      tc.students.push({first: currentStudent.first, last: currentStudent.last});
+      save('teacherClasses', teacherClasses);
+    }
+  }
+
+  // 3. Render card
+  _renderStudentCard(code, info);
+
+  // 4. Update counts + empty states
+  document.getElementById('s-prof-count').textContent      = studentRegistry[key].length;
+  document.getElementById('s-home-empty').style.display    = 'none';
+  document.getElementById('s-classes-empty').style.display = 'none';
+
+  showToast('✅ Joined "'+info.name+'" successfully!');
+  hideJoinBox();
+}
+
+function _renderStudentCard(code, info){
+  const card = `<div class="class-card">
+    <div class="cc-img" style="background:${info.bg}">${info.icon}<button class="view-btn">View lessons →</button></div>
+    <div class="cc-body">
+      <div class="cc-name">${info.name}</div>
+      <div class="cc-teacher">Teacher: ${info.teacher}</div>
+    </div></div>`;
+  document.getElementById('s-home-grid').insertAdjacentHTML('beforeend', card);
+  document.getElementById('s-classes-grid').insertAdjacentHTML('beforeend', card);
+}
+
+// ════════════════════════════════════════════════
+//  CREATE CLASS — teacher
+// ════════════════════════════════════════════════
+let createOpen = false;
+function toggleCreateForm(){
+  createOpen = !createOpen;
+  document.getElementById('create-class-form').style.display = createOpen ? 'block' : 'none';
+  if(createOpen) document.getElementById('create-class-form').scrollIntoView({behavior:'smooth'});
+}
+
+function generateCode(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let c = 'PE';
+  for(let i=0;i<2;i++) c += chars[Math.floor(Math.random()*chars.length)];
+  c += '-';
+  for(let i=0;i<3;i++) c += chars[Math.floor(Math.random()*chars.length)];
+  return c;
+}
+
+function createClass(){
+  const name = document.getElementById('new-class-name').value.trim();
+  if(!name){ showToast('⚠️ Please enter a class name'); return; }
+
+  const grade    = document.querySelector('#grade-level-chips .chip.selected');
+  const subjects = [...document.querySelectorAll('#subject-create-chips .chip.selected')].map(c=>c.textContent);
+  const code     = generateCode();
+  const colors   = ['#FFF7ED','#EFF6FF','#F0FDF4','#FDF4FF','#FFF1F2','#F0F9FF'];
+  const icons    = ['📐','🔬','📖','💻','🗺️','🎨','🧪','📝'];
+  const bg       = colors[Math.floor(Math.random()*colors.length)];
+  const icon     = icons[Math.floor(Math.random()*icons.length)];
+  const meta     = [grade?grade.textContent:'', ...subjects].filter(Boolean).join(' · ');
+  const tName    = currentTeacher.first + (currentTeacher.last ? ' '+currentTeacher.last : '');
+
+  const classObj = {code, name, grade:grade?grade.textContent:'', subject:subjects.join(', '), meta, bg, icon, teacher:tName, students:[]};
+  teacherClasses.push(classObj);
+  save('teacherClasses', teacherClasses);
+
+  // Register in global pool — students use this to look up codes
+  validClassCodes[code] = {name, teacher:tName, bg, icon, grade:grade?grade.textContent:'', subject:subjects.join(', ')};
+  save('validClassCodes', validClassCodes);
+
+  renderTeacherClasses();
+  document.getElementById('t-prof-count').textContent = teacherClasses.length;
+  document.getElementById('new-class-name').value = '';
+  document.querySelectorAll('#grade-level-chips .chip, #subject-create-chips .chip').forEach(c=>c.classList.remove('selected'));
+  createOpen = false;
+  document.getElementById('create-class-form').style.display = 'none';
+
+  showToast('🎉 Class created! Code: '+code+' — share this with your students');
+}
+
+function renderTeacherClasses(){
+  const grid  = document.getElementById('t-classes-grid');
+  const empty = document.getElementById('t-classes-empty');
+  const hint  = document.getElementById('t-hint');
+  grid.innerHTML = '';
+  if(!teacherClasses.length){ empty.style.display='block'; hint.style.display='block'; return; }
+  empty.style.display = 'none';
+  hint.style.display  = 'none';
+  teacherClasses.forEach(c => {
+    const n = c.students.length;
+    grid.insertAdjacentHTML('beforeend', `
+      <div class="class-card">
+        <div class="cc-img" style="background:${c.bg}">${c.icon}
+          <button class="view-btn" onclick="copyCode('${c.code}',event)">📋 Copy code</button>
+        </div>
+        <div class="cc-body">
+          ${c.meta ? `<div class="cc-meta">${c.meta}</div>` : ''}
+          <div class="cc-name">${c.name}</div>
+          <div class="cc-code" style="cursor:pointer" onclick="copyCode('${c.code}',event)">Code: ${c.code} 📋</div>
+          <div class="cc-teacher">${n} student${n!==1?'s':''} enrolled</div>
+        </div>
+      </div>`);
+  });
+}
+
+function copyCode(code, e){
+  e.stopPropagation();
+  navigator.clipboard.writeText(code).then(()=>showToast('📋 Copied code: '+code)).catch(()=>showToast('Code: '+code));
+}
+
+// ── STUDENTS TABLE ──
+function renderStudentsTable(){
+  // Always reload from storage so we see latest joins
+  teacherClasses = load('teacherClasses', []);
+  const el = document.getElementById('t-students-content');
+  if(!teacherClasses.length){
+    el.innerHTML='<div class="empty-state"><div class="ei">👩‍🎓</div><p>No students yet.<br/>Students appear here after joining your classes.</p></div>';
+    return;
+  }
+  let rows = '';
+  let total = 0;
+  teacherClasses.forEach(c => {
+    if(!c.students.length){
+      rows += `<tr><td colspan="3" style="color:var(--muted);font-size:.82rem;padding:.75rem 1rem">${c.name} — no students yet</td></tr>`;
+    } else {
+      c.students.forEach(s => {
+        total++;
+        rows += `<tr>
+          <td>${s.first} ${s.last||''}</td>
+          <td>${c.name}</td>
+          <td><span class="badge badge-green">Enrolled</span></td>
+        </tr>`;
+      });
+    }
+  });
+  el.innerHTML = `
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem">${total} student${total!==1?'s':''} enrolled total</p>
+    <table class="students-table">
+      <thead><tr><th>Student</th><th>Class</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ── SEARCH ──
+function searchClasses(q){
+  const query = q.toLowerCase();
+  document.querySelectorAll('#t-classes-grid .class-card').forEach(card=>{
+    const name = card.querySelector('.cc-name').textContent.toLowerCase();
+    card.style.display = name.includes(query) ? '' : 'none';
+  });
+}
+
+// ── ON LOAD: restore teacher classes if already logged in ──
+(function init(){
+  // Nothing to auto-login, but pre-load storage refs
+  validClassCodes = load('validClassCodes', {});
+  teacherClasses  = load('teacherClasses', []);
+  studentRegistry = load('studentRegistry', {});
+})();
+</script>
+</body>
+</html>
